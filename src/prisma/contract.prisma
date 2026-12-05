@@ -1,0 +1,24 @@
+// use prisma-8
+
+enum MessageRole {
+  @@type("pg/text@1")
+  user      = "user"
+  assistant = "assistant"
+}
+
+model Session {
+  id        String            @id
+  createdAt TimestamptzString @default(now())
+  updatedAt DateTime(as: string) @onCreate(now()) @onUpdate(now())
+  messages  Message[]
+}
+
+model Message {
+  id        String            @id
+  role      MessageRole
+  parts     Json
+  position  Int
+  createdAt TimestamptzString @default(now())
+  sessionId String
+  session   Session           @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
